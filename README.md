@@ -1,0 +1,72 @@
+# Local Smart Document Analyzer
+
+**Version 1.2.0**
+
+A locally hosted document analysis tool built with Python and Flask.
+
+## Features
+
+- Paste text or upload TXT, PDF and DOCX files.
+- Count words, characters and unique words.
+- Identify keyword frequency and repeated key phrases.
+- View recent analysis history.
+- Export structured TXT reports with source filename, document type and generation timestamp.
+- View ranked keyword and key-phrase frequencies in exported reports.
+- Export reports with document statistics and application version information.
+- Clear browser history.
+- Validate uploaded documents and reject oversized or corrupted files.
+
+## Technology
+
+- Python and Flask
+- HTML, CSS and JavaScript
+- pypdf
+- Python ZIP and XML libraries
+
+## Installation
+
+Install dependencies:
+
+    pip install -r requirements.txt
+
+## Run the application
+
+    python -m backend.app
+
+Open:
+
+    http://127.0.0.1:5000
+
+## Run tests
+
+    python -m unittest discover -s tests -v
+
+## Limitations
+
+- Maximum upload size: 1 MB.
+- DOCX uncompressed archive limit: 10 MB.
+- DOCX document XML limit: 5 MB.
+- PDF image-only pages are not OCR-processed.
+- DOCX extraction focuses on the main document body, including paragraphs and tables.
+- Analysis is frequency-based, not semantic AI analysis.
+- Browser history is limited to 10 records.
+
+## Version history
+
+### 1.2.0
+- Improved TXT report layout and section organization.
+- Added source filename, document type and generation timestamp.
+- Added frequency-ranked keywords and key phrases.
+- Added clear messages for empty keyword and phrase results.
+- Updated report footer and application version information.
+
+### 1.1.0
+- Added PDF and DOCX text extraction.
+- Added DOCX package and size validation.
+- Added DOCX security tests.
+
+### 1.0.0
+- Initial text and TXT analysis.
+- Keyword and phrase frequency.
+- Document statistics.
+- Browser history and TXT report export.
