@@ -17,6 +17,18 @@ SHORT_KEYWORDS = {
     "ai", "hr", "uk", "eu", "ml", "io"
 }
 
+EMAIL_PATTERN = re.compile(
+    r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",
+    re.IGNORECASE
+)
+
+URL_PATTERN = re.compile(
+    r"\b[a-z][a-z0-9+.-]*://[^\s<>()]+"
+    r"|\bwww\.[^\s<>()]+"
+    r"|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/[^\s<>()]*)?",
+    re.IGNORECASE
+)
+
 WORD_PATTERN = re.compile(
     r"[^\W\d_](?:[^\W_]|['’\-](?=[^\W\d_]))*",
     re.UNICODE
@@ -24,14 +36,6 @@ WORD_PATTERN = re.compile(
 
 PHRASE_MIN_FREQUENCY = 2
 MAX_PHRASES = 10
-
-PHRASE_EXCLUDED_WORDS = {
-    "improves", "improve", "improved",
-    "supports", "support", "supported",
-    "requires", "require", "required",
-    "provides", "provide", "provided",
-    "helps", "help", "helped"
-}
 
 
 def is_meaningful(word):
@@ -51,7 +55,6 @@ def extract_key_phrases(sentences):
 
                 if all(
                     is_meaningful(word)
-                    and word not in PHRASE_EXCLUDED_WORDS
                     for word in phrase_words
                 ):
                     phrase = " ".join(phrase_words)
@@ -65,32 +68,44 @@ def extract_key_phrases(sentences):
 
 
 def analyze_text(text):
-    sentence_parts = re.split(r"[.!?;\n]+", text.lower())
+    original_words = WORD_PATTERN.findall(text.lower())
+
+    # Remove URLs and domain names from keyword analysis.
+    # Newlines prevent words on either side from forming false phrases.
+    analysis_text = URL_PATTERN.sub("\n", EMAIL_PATTERN.sub("\n", text.lower()))
+
+    sentence_parts = re.split(r"[.!?;\n]+", analysis_text)
 
     sentences = [
         WORD_PATTERN.findall(part)
         for part in sentence_parts
     ]
 
-    words = [word for sentence in sentences for word in sentence]
-
     meaningful_words = [
-        word for word in words if is_meaningful(word)
+        word
+        for sentence in sentences
+        for word in sentence
+        if is_meaningful(word)
     ]
 
     frequencies = Counter(meaningful_words)
 
+    ranked_keywords = sorted(
+        frequencies.items(),
+        key=lambda item: (-item[1], item[0]),
+    )
+
     keywords = [
         {"word": word, "frequency": count}
-        for word, count in frequencies.most_common(10)
+        for word, count in ranked_keywords[:10]
     ]
 
     key_phrases = extract_key_phrases(sentences)
 
     return {
-        "word_count": len(words),
+        "word_count": len(original_words),
         "character_count": len(text),
-        "unique_words": len(set(words)),
+        "unique_words": len(set(original_words)),
         "keywords": keywords,
         "key_phrases": key_phrases
     }

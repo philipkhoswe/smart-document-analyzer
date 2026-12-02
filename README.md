@@ -1,6 +1,6 @@
 # Local Smart Document Analyzer
 
-**Version 1.2.0**
+**Version 1.3.0**
 
 A locally hosted document analysis tool built with Python and Flask.
 
@@ -9,6 +9,8 @@ A locally hosted document analysis tool built with Python and Flask.
 - Paste text or upload TXT, PDF and DOCX files.
 - Count words, characters and unique words.
 - Identify keyword frequency and repeated key phrases.
+- Rank keywords by frequency, with alphabetical ordering for ties.
+- Filter common URL, domain and email patterns from keyword and phrase extraction.
 - View recent analysis history.
 - Export structured TXT reports with source filename, document type and generation timestamp.
 - View ranked keyword and key-phrase frequencies in exported reports.
@@ -52,6 +54,12 @@ Open:
 - Browser history is limited to 10 records.
 
 ## Version history
+
+### 1.3.0
+- Refined keyword and phrase extraction to retain meaningful verbs and useful vocabulary.
+- Added filtering for common URL, domain and email patterns.
+- Prevented phrase extraction from joining text across detected URLs and email addresses.
+- Added regression tests for keyword ranking, vocabulary retention and extraction accuracy.
 
 ### 1.2.0
 - Improved TXT report layout and section organization.

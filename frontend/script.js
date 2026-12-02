@@ -206,7 +206,7 @@ function exportReport() {
         `Source: ${sourceName}`,
         `Document type: ${fileType}`,
         `Generated: ${generatedAt}`,
-        `Application version: 1.2.0`,
+        `Application version: 1.3.0`,
         "",
         "DOCUMENT STATISTICS",
         "----------------------------------------",
@@ -232,7 +232,7 @@ function exportReport() {
         "",
         "----------------------------------------",
         "Report generated locally by Smart Document Analyzer.",
-        "Version 1.2.0",
+        "Version 1.3.0",
         "========================================"
     ].join("\n");
 
