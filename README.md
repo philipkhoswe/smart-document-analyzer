@@ -1,6 +1,6 @@
 # Local Smart Document Analyzer
 
-**Version 1.3.0**
+**Version 1.4.0**
 
 A locally hosted document analysis tool built with Python and Flask.
 
@@ -45,7 +45,7 @@ Open:
 
 ## Limitations
 
-- Maximum upload size: 1 MB.
+- Maximum upload size: 5 MB.
 - DOCX uncompressed archive limit: 10 MB.
 - DOCX document XML limit: 5 MB.
 - PDF image-only pages are not OCR-processed.
@@ -54,6 +54,11 @@ Open:
 - Browser history is limited to 10 records.
 
 ## Version history
+
+### 1.4.0
+- Increased the maximum uploaded file size to 5 MB.
+- Added Unicode ligature normalization for TXT, PDF and DOCX extraction.
+- Expanded regression tests for upload boundaries and Unicode handling.
 
 ### 1.3.0
 - Refined keyword and phrase extraction to retain meaningful verbs and useful vocabulary.
