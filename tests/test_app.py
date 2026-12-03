@@ -123,7 +123,7 @@ class SmartDocumentAnalyzerTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_oversized_file_rejected(self):
-        large_content = b"A" * (1024 * 1024 + 1)
+        large_content = b"A" * (5 * 1024 * 1024 + 1)
 
         response = self.client.post(
             "/analyze",
@@ -157,6 +157,82 @@ class SmartDocumentAnalyzerTests(unittest.TestCase):
                 finally:
                     response.close()
 
+
+    def test_pdf_at_5mb_limit_is_accepted(self):
+        objects = [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        ]
+        stream = b"BT /F1 12 Tf 50 250 Td (Warehouse inventory management) Tj ET"
+        objects.append(
+            b"<< /Length " + str(len(stream)).encode()
+            + b" >>\nstream\n" + stream + b"\nendstream"
+        )
+
+        pdf = bytearray(b"%PDF-1.4\n")
+        offsets = [0]
+
+        for number, obj in enumerate(objects, 1):
+            offsets.append(len(pdf))
+            pdf.extend(f"{number} 0 obj\n".encode())
+            pdf.extend(obj + b"\nendobj\n")
+
+        target_size = 5 * 1024 * 1024
+
+        xref = bytearray(
+            f"xref\n0 {len(objects) + 1}\n".encode()
+        )
+        xref.extend(b"0000000000 65535 f \n")
+
+        for offset in offsets[1:]:
+            xref.extend(f"{offset:010d} 00000 n \n".encode())
+
+        padding = 0
+        for _ in range(10):
+            xref_offset = len(pdf) + padding
+            trailer = (
+                f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\n"
+                f"startxref\n{xref_offset}\n%%EOF".encode()
+            )
+            new_padding = target_size - len(pdf) - len(xref) - len(trailer)
+
+            if new_padding == padding:
+                break
+
+            padding = new_padding
+        else:
+            raise RuntimeError("Could not calculate exact PDF size")
+
+        if padding < 0:
+            raise RuntimeError("PDF fixture already exceeds 5 MB")
+
+        pdf.extend(b"\n" * padding)
+        xref_offset = len(pdf)
+
+        trailer = (
+            f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\n"
+            f"startxref\n{xref_offset}\n%%EOF".encode()
+        )
+
+        pdf.extend(xref)
+        pdf.extend(trailer)
+
+        assert len(pdf) == target_size, "PDF fixture is not exactly 5 MB"
+
+        response = self.client.post(
+            "/analyze",
+            data={"file": (io.BytesIO(bytes(pdf)), "large-warehouse.pdf")},
+            content_type="multipart/form-data"
+        )
+
+        try:
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json["status"], "success")
+        finally:
+            response.close()
+            response.request.input_stream.close()
 
     def test_valid_pdf_upload(self):
         objects = [

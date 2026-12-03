@@ -9,6 +9,22 @@ MAX_DOCX_UNCOMPRESSED_SIZE = 10 * 1024 * 1024
 MAX_DOCX_XML_SIZE = 5 * 1024 * 1024
 
 
+LIGATURE_TRANSLATION = str.maketrans({
+    "ﬀ": "ff",
+    "ﬁ": "fi",
+    "ﬂ": "fl",
+    "ﬃ": "ffi",
+    "ﬄ": "ffl",
+    "ﬅ": "st",
+    "ﬆ": "st",
+})
+
+
+def normalize_extracted_text(text):
+    """Expand common presentation ligatures without broader Unicode changes."""
+    return text.translate(LIGATURE_TRANSLATION)
+
+
 class DocumentReadError(Exception):
     """Raised when a document cannot be read or contains no usable text."""
 
@@ -153,4 +169,4 @@ def extract_document_text(filename, raw_data):
             "No readable text was found in the document"
         )
 
-    return text
+    return normalize_extracted_text(text)

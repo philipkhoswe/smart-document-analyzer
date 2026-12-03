@@ -11,7 +11,7 @@ from backend.document_reader import (
 
 app = Flask(__name__)
 
-MAX_FILE_SIZE = 1024 * 1024
+MAX_FILE_SIZE = 5 * 1024 * 1024
 
 # Allow multipart request overhead in addition to the actual file limit.
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE + (64 * 1024)
@@ -67,7 +67,7 @@ def analyze_document():
 
             if len(raw_data) > MAX_FILE_SIZE:
                 return jsonify({
-                    "error": "File exceeds the 1 MB limit"
+                    "error": "File exceeds the 5 MB limit"
                 }), 413
 
             text = extract_document_text(

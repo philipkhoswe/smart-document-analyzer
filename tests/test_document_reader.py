@@ -2,8 +2,46 @@ import io
 import unittest
 import warnings
 import zipfile
+from unittest.mock import MagicMock, patch
 
-from backend.document_reader import DocumentReadError, extract_docx_text
+from backend.document_reader import (
+    DocumentReadError,
+    extract_docx_text,
+    extract_document_text,
+)
+
+
+class UnicodeNormalizationTests(unittest.TestCase):
+
+    def test_unrelated_unicode_characters_are_preserved(self):
+        original = "Café ² ① — résumé"
+        result = extract_document_text(
+            "unicode.txt",
+            original.encode("utf-8"),
+        )
+
+        self.assertEqual(result, original)
+
+    def test_txt_ligatures_are_normalized(self):
+        raw = "Ofﬁce and moving ﬁles".encode("utf-8")
+
+        result = extract_document_text("sample.txt", raw)
+
+        self.assertEqual(result, "Office and moving files")
+
+    @patch("backend.document_reader.PdfReader")
+    def test_pdf_ligatures_are_normalized(self, mock_pdf_reader):
+        page = MagicMock()
+        page.extract_text.return_value = "Moving ﬁles in the Ofﬁce"
+
+        reader = MagicMock()
+        reader.is_encrypted = False
+        reader.pages = [page]
+        mock_pdf_reader.return_value = reader
+
+        result = extract_document_text("sample.pdf", b"mock PDF data")
+
+        self.assertEqual(result, "Moving files in the Office")
 
 
 class DocxSecurityTests(unittest.TestCase):
@@ -54,6 +92,19 @@ class DocxSecurityTests(unittest.TestCase):
 
         with self.assertRaisesRegex(DocumentReadError, "duplicate ZIP entries"):
             extract_docx_text(buffer.getvalue())
+
+    def test_docx_ligatures_are_normalized(self):
+        document_xml = (
+            b'<w:document xmlns:w="http://schemas.openxmlformats.org/'
+            b'wordprocessingml/2006/main">'
+            b'<w:body><w:p><w:r><w:t>Of\xef\xac\x81ce and moving '
+            b'\xef\xac\x81les</w:t></w:r></w:p></w:body></w:document>'
+        )
+        raw = self.make_docx(document_xml=document_xml)
+
+        result = extract_document_text("sample.docx", raw)
+
+        self.assertEqual(result, "Office and moving files")
 
     def test_malformed_xml_rejected(self):
         raw = self.make_docx(document_xml=b"<document>")
