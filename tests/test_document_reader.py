@@ -44,6 +44,58 @@ class UnicodeNormalizationTests(unittest.TestCase):
         self.assertEqual(result, "Moving files in the Office")
 
 
+class PdfPageLimitTests(unittest.TestCase):
+
+    @patch("backend.document_reader.PdfReader")
+    def test_pdf_over_300_pages_is_rejected_without_extracting_text(
+        self, mock_pdf_reader
+    ):
+        pages = [MagicMock() for _ in range(301)]
+        for page in pages:
+            page.extract_text.return_value = "Sample PDF text"
+
+        reader = MagicMock()
+        reader.is_encrypted = False
+        reader.pages = pages
+        mock_pdf_reader.return_value = reader
+
+        with self.assertRaisesRegex(DocumentReadError, "300-page limit"):
+            extract_document_text("large.pdf", b"mock PDF data")
+
+        for page in pages:
+            page.extract_text.assert_not_called()
+
+    @patch("backend.document_reader.PdfReader")
+    def test_pdf_page_count_failure_is_wrapped(self, mock_pdf_reader):
+        reader = MagicMock()
+        reader.is_encrypted = False
+        reader.pages.__len__.side_effect = ValueError("Invalid page tree")
+        mock_pdf_reader.return_value = reader
+
+        with self.assertRaisesRegex(
+            DocumentReadError,
+            "PDF file is damaged or cannot be read",
+        ):
+            extract_document_text("broken.pdf", b"mock PDF data")
+
+    @patch("backend.document_reader.PdfReader")
+    def test_pdf_at_300_page_limit_is_accepted(self, mock_pdf_reader):
+        pages = [MagicMock() for _ in range(300)]
+
+        for page in pages:
+            page.extract_text.return_value = "Warehouse inventory management"
+
+        reader = MagicMock()
+        reader.is_encrypted = False
+        reader.pages = pages
+        mock_pdf_reader.return_value = reader
+
+        result = extract_document_text("large.pdf", b"mock PDF data")
+
+        self.assertEqual(result.count("Warehouse"), 300)
+        self.assertEqual(len(result.splitlines()), 300)
+
+
 class DocxSecurityTests(unittest.TestCase):
 
     def make_docx(self, document_xml=b"<document/>", extra_files=None):

@@ -46,6 +46,7 @@ Open:
 ## Limitations
 
 - Maximum upload size: 5 MB.
+- Maximum PDF page count: 300 pages.
 - DOCX uncompressed archive limit: 10 MB.
 - DOCX document XML limit: 5 MB.
 - PDF image-only pages are not OCR-processed.
@@ -55,7 +56,11 @@ Open:
 
 ## Version history
 
+### Unreleased
+
+
 ### 1.4.0
+- Added a 300-page PDF limit before text extraction.
 - Increased the maximum uploaded file size to 5 MB.
 - Added Unicode ligature normalization for TXT, PDF and DOCX extraction.
 - Expanded regression tests for upload boundaries and Unicode handling.

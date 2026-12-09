@@ -17,6 +17,25 @@ class SmartDocumentAnalyzerTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["status"], "healthy")
 
+    def test_invalid_json_bodies_rejected(self):
+        invalid_bodies = [
+            "{invalid json}",
+            "[1, 2, 3]",
+            '"hello"',
+            "null",
+        ]
+
+        for body in invalid_bodies:
+            with self.subTest(body=body):
+                response = self.client.post(
+                    "/analyze",
+                    data=body,
+                    content_type="application/json"
+                )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("error", response.json)
+
     def test_valid_text_analysis(self):
         text = (
             "Warehouse inventory management requires accurate "

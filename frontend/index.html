@@ -3,92 +3,212 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Document Analyzer</title>
+    <meta name="theme-color" content="#10243b">
+    <meta name="description" content="A local document analysis tool for extracting document statistics, keyword frequencies and repeated key phrases from TXT, PDF and DOCX files.">
+    <title>Smart Document Analyzer | Document Insights</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
 <header class="header">
-    <div class="brand">
-        <div class="logo">SDA</div>
-        <div>
+    <a class="brand" href="/" aria-label="Smart Document Analyzer home">
+        <div class="logo" aria-hidden="true">SDA</div>
+        <div class="brand-copy">
             <h1>Smart Document Analyzer</h1>
-            <p>Local document intelligence</p>
+            <p>Document insights workspace</p>
         </div>
+    </a>
+
+    <div class="header-right">
+        <span class="status">
+            <span class="dot"></span>
+            Local processing
+        </span>
     </div>
-    <span class="status"><span class="dot"></span> Local System</span>
 </header>
 
 <main class="container">
 
     <section class="hero">
-        <span class="tag">DOCUMENT ANALYSIS TOOL</span>
-        <h2>Understand your documents.</h2>
-        <p>Analyze text, identify important keywords and discover
-        document statistics — privately on your device.</p>
-    </section>
-
-    <section class="panel">
-        <h3>Input Document</h3>
-        <p class="subtitle">Paste text below or upload a TXT, PDF or DOCX document.</p>
-
-        <textarea id="textInput"
-            placeholder="Paste your document text here..."></textarea>
-
-        <div class="upload-area">
-            <input type="file" id="fileInput" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-            <p id="fileName">No file selected</p>
+        <div class="hero-content">
+            <span class="tag">DOCUMENT INTELLIGENCE WORKSPACE</span>
+            <h2>Turn documents into <span>useful insights.</span></h2>
+            <p>
+                Analyze documents, measure content and uncover recurring
+                keywords and phrases — using a local processing workflow.
+            </p>
+            <div class="hero-points">
+                <span><span class="check">✓</span> TXT, PDF and DOCX</span>
+                <span><span class="check">✓</span> Keyword frequency</span>
+                <span><span class="check">✓</span> Downloadable reports</span>
+            </div>
         </div>
 
-        <button id="analyzeBtn">Analyze Document</button>
-        <p id="message" class="message"></p>
+        <div class="hero-mark" aria-hidden="true">
+            <div class="document-icon">
+                <span></span><span></span><span></span>
+                <i></i>
+            </div>
+            <div class="floating-chip">ANALYZE</div>
+        </div>
     </section>
 
-    <section id="results" class="results hidden">
-        <h3>Analysis Results</h3>
+    <section class="capabilities" aria-label="Application capabilities">
+        <article class="capability">
+            <div class="capability-icon">01</div>
+            <div>
+                <h3>Document statistics</h3>
+                <p>Measure words, characters and unique words.</p>
+            </div>
+        </article>
+        <article class="capability">
+            <div class="capability-icon">02</div>
+            <div>
+                <h3>Content insights</h3>
+                <p>Identify frequent keywords and repeated phrases.</p>
+            </div>
+        </article>
+        <article class="capability">
+            <div class="capability-icon">03</div>
+            <div>
+                <h3>Report export</h3>
+                <p>Generate a text report from completed analysis.</p>
+            </div>
+        </article>
+    </section>
+
+    <section class="workspace panel">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">WORKSPACE / 01</span>
+                <h3>Analyze a document</h3>
+                <p class="subtitle">
+                    Paste your text or select a document to get started.
+                </p>
+            </div>
+            <span class="step-label">INPUT</span>
+        </div>
+
+        <label class="field-label" for="textInput">Document text</label>
+        <textarea id="textInput"
+            aria-describedby="textHelp"
+            placeholder="Paste or type your document content here..."></textarea>
+        <p id="textHelp" class="field-help">
+            You can paste text here or upload a supported document below.
+        </p>
+
+        <div class="upload-area">
+            <div class="upload-symbol" aria-hidden="true">↑</div>
+            <div class="upload-copy">
+                <span class="field-label">Upload a document</span>
+                <p>TXT, PDF or DOCX · Maximum 5 MB</p>
+                <input type="file" id="fileInput"
+                    class="visually-hidden"
+                    aria-label="Choose a document to analyze"
+                    accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                <label class="upload-button" for="fileInput">
+                    Choose a file
+                </label>
+                <p id="fileName" class="file-name" aria-live="polite">
+                    No file selected
+                </p>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <p class="privacy-note">
+                <span class="privacy-icon">●</span>
+                Processed through your local Flask application
+            </p>
+            <button id="analyzeBtn" type="button">
+                Analyze document <span aria-hidden="true">→</span>
+            </button>
+        </div>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="results" class="results hidden" aria-labelledby="resultsHeading">
+        <div class="results-heading">
+            <div>
+                <span class="section-kicker">WORKSPACE / 02</span>
+                <h3 id="resultsHeading">Analysis overview</h3>
+                <p class="subtitle">Your document analysis results.</p>
+            </div>
+            <span class="result-indicator">
+                <span class="dot"></span> Results ready
+            </span>
+        </div>
 
         <div class="stats">
             <div class="stat-card">
-                <span>Words</span>
+                <span class="stat-label">TOTAL WORDS</span>
                 <strong id="wordCount">0</strong>
+                <span class="stat-description">Document length</span>
             </div>
-
             <div class="stat-card">
-                <span>Characters</span>
+                <span class="stat-label">CHARACTERS</span>
                 <strong id="charCount">0</strong>
+                <span class="stat-description">Text volume</span>
             </div>
-
             <div class="stat-card">
-                <span>Unique Words</span>
+                <span class="stat-label">UNIQUE WORDS</span>
                 <strong id="uniqueCount">0</strong>
+                <span class="stat-description">Vocabulary count</span>
             </div>
         </div>
 
-        <div class="panel keywords-panel">
-            <h3>Keyword Frequency</h3>
-            <p class="subtitle">Most frequently occurring meaningful words</p>
-            <div id="keywordList"></div>
-        </div>
-        <div class="panel phrases-panel">
-            <h3>Key Phrases</h3>
-            <p class="subtitle">Repeated two- and three-word phrases</p>
-            <div id="phraseList"></div>
+        <div class="insight-grid">
+            <div class="panel insight-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="section-kicker">CONTENT METRICS</span>
+                        <h3 id="keywordHeading">Keyword frequency</h3>
+                    </div>
+                    <span class="mini-icon">K</span>
+                </div>
+                <p class="subtitle">
+                    Most frequently occurring meaningful words.
+                </p>
+                <div id="keywordList" aria-labelledby="keywordHeading"></div>
+            </div>
+
+            <div class="panel insight-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="section-kicker">CONTENT PATTERNS</span>
+                        <h3 id="phraseHeading">Key phrases</h3>
+                    </div>
+                    <span class="mini-icon">P</span>
+                </div>
+                <p class="subtitle">
+                    Repeated two- and three-word phrases.
+                </p>
+                <div id="phraseList" aria-labelledby="phraseHeading"></div>
+            </div>
         </div>
 
-        <button type="button" id="exportBtn" class="export-btn">
-            Export Analysis Report
-        </button>
+        <div class="export-row">
+            <div>
+                <h3>Take your results with you</h3>
+                <p>Export a text report containing your analysis.</p>
+            </div>
+            <button type="button" id="exportBtn" class="export-btn">
+                Export analysis report <span aria-hidden="true">↓</span>
+            </button>
+        </div>
     </section>
 
-
-    <section class="panel history-panel">
+    <section class="panel history-panel" aria-labelledby="historyHeading">
         <div class="history-heading">
             <div>
-                <h3>Recent Analysis History</h3>
-                <p class="subtitle">Your previous analysis summaries on this browser</p>
+                <span class="section-kicker">WORKSPACE / 03</span>
+                <h3 id="historyHeading">Recent analysis history</h3>
+                <p class="subtitle">
+                    Previous analysis summaries saved in this browser.
+                </p>
             </div>
             <button type="button" id="clearHistoryBtn" class="clear-btn">
-                Clear History
+                Clear history
             </button>
         </div>
 
@@ -99,9 +219,18 @@
         </div>
     </section>
 
-    <footer>
-        <p>Local Smart Document Analyzer · Version 1.4.0</p>
-        <p>Processing through your local Flask backend</p>
+    <footer class="footer">
+        <div class="footer-brand">
+            <div class="footer-logo">SDA</div>
+            <div>
+                <strong>Smart Document Analyzer</strong>
+                <p>Local document analysis application</p>
+            </div>
+        </div>
+        <div class="footer-meta">
+            <span>Version 1.4.0</span>
+            <span>Built with Python and Flask</span>
+        </div>
     </footer>
 
 </main>

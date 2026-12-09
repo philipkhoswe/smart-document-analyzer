@@ -7,6 +7,7 @@ from pypdf import PdfReader
 
 MAX_DOCX_UNCOMPRESSED_SIZE = 10 * 1024 * 1024
 MAX_DOCX_XML_SIZE = 5 * 1024 * 1024
+MAX_PDF_PAGES = 300
 
 
 LIGATURE_TRANSLATION = str.maketrans({
@@ -140,6 +141,11 @@ def extract_document_text(filename, raw_data):
             if reader.is_encrypted:
                 raise DocumentReadError(
                     "Encrypted PDF files are not supported"
+                )
+
+            if len(reader.pages) > MAX_PDF_PAGES:
+                raise DocumentReadError(
+                    "PDF exceeds the 300-page limit"
                 )
 
             pages = []

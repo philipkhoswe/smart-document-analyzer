@@ -27,7 +27,50 @@ exportBtn.addEventListener("click", exportReport);
 
 loadHistory();
 
+function isValidAnalysis(analysis) {
+    if (
+        !analysis ||
+        typeof analysis !== "object" ||
+        Array.isArray(analysis)
+    ) {
+        return false;
+    }
+
+    const validCount = value =>
+        Number.isInteger(value) && value >= 0;
+
+    if (
+        !validCount(analysis.word_count) ||
+        !validCount(analysis.character_count) ||
+        !validCount(analysis.unique_words) ||
+        analysis.unique_words > analysis.word_count ||
+        !Array.isArray(analysis.keywords) ||
+        !Array.isArray(analysis.key_phrases)
+    ) {
+        return false;
+    }
+
+    const validTerms = (items, property) =>
+        items.every(item =>
+            item &&
+            typeof item === "object" &&
+            !Array.isArray(item) &&
+            typeof item[property] === "string" &&
+            item[property].trim().length > 0 &&
+            Number.isInteger(item.frequency) &&
+            item.frequency > 0
+        );
+
+    return (
+        validTerms(analysis.keywords, "word") &&
+        validTerms(analysis.key_phrases, "phrase")
+    );
+}
+
 async function analyzeDocument() {
+    lastAnalysis = null;
+    lastSourceName = null;
+
     const selectedFile = fileInput.files[0];
     const text = textInput.value.trim();
 
@@ -43,24 +86,34 @@ async function analyzeDocument() {
     showMessage("Processing document...", "loading");
 
     try {
-        let response;
+        let requestOptions;
 
         if (selectedFile) {
             const formData = new FormData();
             formData.append("file", selectedFile);
 
-            response = await fetch("/analyze", {
+            requestOptions = {
                 method: "POST",
                 body: formData
-            });
+            };
         } else {
-            response = await fetch("/analyze", {
+            requestOptions = {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({ text })
-            });
+            };
+        }
+
+        let response;
+
+        try {
+            response = await fetch("/analyze", requestOptions);
+        } catch {
+            throw new Error(
+                "Cannot connect to the server. Check that Flask is running and try again."
+            );
         }
 
         let data;
@@ -74,13 +127,24 @@ async function analyzeDocument() {
         }
 
         if (!response.ok) {
-            throw new Error(
-                data.error || `Request failed (HTTP ${response.status}).`
-            );
+            const errorMessage =
+                data && typeof data.error === "string"
+                    ? data.error
+                    : `Request failed (HTTP ${response.status}).`;
+
+            throw new Error(errorMessage);
         }
 
-        if (!data.analysis) {
-            throw new Error("The server response is missing analysis results.");
+        if (
+            !data ||
+            typeof data !== "object" ||
+            Array.isArray(data) ||
+            data.status !== "success" ||
+            !isValidAnalysis(data.analysis)
+        ) {
+            throw new Error(
+                "The server response contains invalid analysis results."
+            );
         }
 
         displayResults(data.analysis);
@@ -102,15 +166,7 @@ async function analyzeDocument() {
 
     } catch (error) {
         results.classList.add("hidden");
-
-        if (error instanceof TypeError) {
-            showMessage(
-                "Cannot connect to the server. Check that Flask is running and try again.",
-                "error"
-            );
-        } else {
-            showMessage(error.message, "error");
-        }
+        showMessage(error.message, "error");
 
     } finally {
         analyzeBtn.disabled = false;
@@ -257,15 +313,58 @@ function exportReport() {
     showMessage("Analysis report downloaded.", "success");
 }
 
+function isValidHistoryEntry(entry) {
+    return Boolean(
+        entry &&
+        typeof entry === "object" &&
+        !Array.isArray(entry) &&
+        typeof entry.createdAt === "string" &&
+        Number.isFinite(Date.parse(entry.createdAt)) &&
+        typeof entry.sourceName === "string" &&
+        entry.sourceName.trim().length > 0 &&
+        Number.isInteger(entry.wordCount) &&
+        entry.wordCount >= 0 &&
+        Number.isInteger(entry.characterCount) &&
+        entry.characterCount >= 0 &&
+        Number.isInteger(entry.uniqueWords) &&
+        entry.uniqueWords >= 0 &&
+        entry.uniqueWords <= entry.wordCount &&
+        Array.isArray(entry.keywords) &&
+        Array.isArray(entry.keyPhrases)
+    );
+}
+
+function isValidHistoryTerm(term, textKey) {
+    return Boolean(
+        term &&
+        typeof term === "object" &&
+        !Array.isArray(term) &&
+        typeof term[textKey] === "string" &&
+        term[textKey].trim().length > 0 &&
+        Number.isInteger(term.frequency) &&
+        term.frequency > 0
+    );
+}
+
 function saveHistory(analysis, sourceName) {
     try {
-        const history = JSON.parse(
+        if (
+            !isValidAnalysis(analysis) ||
+            typeof sourceName !== "string" ||
+            sourceName.trim().length === 0
+        ) {
+            throw new Error("Invalid analysis data or source name");
+        }
+
+        let history = JSON.parse(
             localStorage.getItem(HISTORY_KEY) || "[]"
         );
 
         if (!Array.isArray(history)) {
             throw new Error("Invalid history data");
         }
+
+        history = history.filter(isValidHistoryEntry);
 
         history.unshift({
             id: Date.now(),
@@ -297,16 +396,47 @@ function loadHistory() {
 function renderHistory() {
     let history = [];
 
-    try {
-        const saved = localStorage.getItem(HISTORY_KEY);
-        history = saved ? JSON.parse(saved) : [];
+    let saved = null;
 
-        if (!Array.isArray(history)) {
-            history = [];
-        }
+    try {
+        saved = localStorage.getItem(HISTORY_KEY);
     } catch (error) {
-        console.error("Could not load analysis history:", error);
-        history = [];
+        console.error("Could not read analysis history:", error);
+    }
+
+    if (saved !== null) {
+        let parsed = [];
+
+        try {
+            parsed = saved ? JSON.parse(saved) : [];
+        } catch (error) {
+            console.error("Could not parse analysis history:", error);
+        }
+
+        if (Array.isArray(parsed)) {
+            history = parsed
+                .filter(isValidHistoryEntry)
+                .slice(0, HISTORY_LIMIT)
+                .map(entry => ({
+                    ...entry,
+                    keywords: entry.keywords.filter(
+                        keyword => isValidHistoryTerm(keyword, "word")
+                    ),
+                    keyPhrases: entry.keyPhrases.filter(
+                        phrase => isValidHistoryTerm(phrase, "phrase")
+                    )
+                }));
+        }
+
+        const cleaned = JSON.stringify(history);
+
+        if (saved !== cleaned) {
+            try {
+                localStorage.setItem(HISTORY_KEY, cleaned);
+            } catch (error) {
+                console.error("Could not clean saved analysis history:", error);
+            }
+        }
     }
 
     historyList.innerHTML = "";
@@ -348,27 +478,29 @@ function renderHistory() {
         keywords.className = "history-keywords";
 
         const topKeywords = Array.isArray(entry.keywords)
-            ? entry.keywords.map(keyword =>
-                `${keyword.word} (${keyword.frequency})`
-            ).join(", ")
+            ? entry.keywords
+                .filter(keyword => isValidHistoryTerm(keyword, "word"))
+                .map(keyword => `${keyword.word} (${keyword.frequency})`)
+                .join(", ")
             : "";
 
         keywords.textContent = topKeywords
             ? "Top keywords: " + topKeywords
-            : "No keywords recorded";
+            : "No meaningful keywords found";
 
         const phrases = document.createElement("div");
         phrases.className = "history-keywords";
 
         const topPhrases = Array.isArray(entry.keyPhrases)
-            ? entry.keyPhrases.map(phrase =>
-                `${phrase.phrase} (${phrase.frequency})`
-            ).join(", ")
+            ? entry.keyPhrases
+                .filter(phrase => isValidHistoryTerm(phrase, "phrase"))
+                .map(phrase => `${phrase.phrase} (${phrase.frequency})`)
+                .join(", ")
             : "";
 
         phrases.textContent = topPhrases
             ? "Key phrases: " + topPhrases
-            : "No key phrases recorded";
+            : "No repeated key phrases found";
 
         item.appendChild(date);
         item.appendChild(name);

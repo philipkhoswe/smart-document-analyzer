@@ -76,7 +76,13 @@ def analyze_document():
             )
 
         elif request.is_json:
-            data = request.get_json(silent=True) or {}
+            data = request.get_json(silent=True)
+
+            if not isinstance(data, dict):
+                return jsonify({
+                    "error": "JSON body must be a valid object"
+                }), 400
+
             text = data.get("text", "")
 
             if not isinstance(text, str):
