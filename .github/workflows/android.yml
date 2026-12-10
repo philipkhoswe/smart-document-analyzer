@@ -39,11 +39,16 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Prepare Buildozer SDK compatibility
+        working-directory: android
         run: |
           mkdir -p "$ANDROID_HOME/tools/bin"
           SDKMANAGER="$(command -v sdkmanager)"
           printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$SDKMANAGER" > "$ANDROID_HOME/tools/bin/sdkmanager"
           chmod +x "$ANDROID_HOME/tools/bin/sdkmanager"
+          sed -i "s|^android.sdk_path = .*|android.sdk_path = $ANDROID_HOME|" buildozer.spec
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aidl"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          echo "Buildozer SDK path and required packages: verified"
 
       - name: Install system dependencies
         run: |
