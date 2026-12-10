@@ -6,6 +6,7 @@ package.domain = org.philipkhoswe
 
 source.dir = .
 source.include_exts = py,kv,png,jpg,jpeg,atlas
+icon.filename = %(source.dir)s/icon.png
 source.exclude_dirs = tests,__pycache__
 
 version = 1.4.0
