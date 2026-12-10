@@ -158,16 +158,16 @@ class Dashboard(App):
         intro = BoxLayout(
             orientation="vertical",
             size_hint_y=None,
-            height=dp(104),
-            spacing=dp(4),
+            height=dp(102),
+            spacing=dp(6),
         )
         intro.add_widget(make_label(
             "Document insights,\nmade clearer.",
-            25, NAVY, True,
+            25, NAVY, True, height=dp(62),
         ))
         intro.add_widget(make_label(
             "Extract useful information from your documents.",
-            12, MUTED,
+            12, MUTED, height=dp(28),
         ))
         root.add_widget(intro)
 
@@ -176,7 +176,7 @@ class Dashboard(App):
             radius=17,
             orientation="vertical",
             size_hint_y=None,
-            height=dp(205),
+            height=dp(230),
             padding=dp(15),
             spacing=dp(7),
         )
@@ -363,10 +363,10 @@ class Dashboard(App):
         )
 
         self.keyword_panel.height = dp(
-            76 + min(len(result["keywords"]), 10) * 20
+            76 + min(len(result["keywords"]), 10) * 24
         )
         self.phrase_panel.height = dp(
-            76 + min(len(result["key_phrases"]), 10) * 20
+            76 + min(len(result["key_phrases"]), 10) * 24
         )
 
         self.export_button.disabled = False
