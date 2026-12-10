@@ -20,6 +20,8 @@ android.minapi = 27
 android.ndk = 28c
 android.archs = arm64-v8a
 android.accept_sdk_license = True
+android.sdk_path = ~/.android/sdk
+android.skip_update = True
 
 p4a.branch = master
 p4a.bootstrap = sdl2

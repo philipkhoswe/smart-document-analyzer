@@ -33,6 +33,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Prepare Buildozer SDK compatibility
+        run: |
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          SDKMANAGER="$(command -v sdkmanager)"
+          printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$SDKMANAGER" > "$ANDROID_HOME/tools/bin/sdkmanager"
+          chmod +x "$ANDROID_HOME/tools/bin/sdkmanager"
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
